@@ -21,23 +21,24 @@ struct ContentView: View {
 }
 
 struct CardView: View {
-    var isFaceUp: Bool = false
+    @State var isFaceUp: Bool = false
     
     var body: some View {
         ZStack {
-            if isFaceUp{
-                RoundedRectangle(cornerRadius: 12)
-                    .foregroundStyle(.white)
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(style: .init(lineWidth: 2))
+            let base = RoundedRectangle(cornerRadius: 12)
+            if isFaceUp {
+                
+                base.foregroundStyle(.white)
+                base.strokeBorder(style: .init(lineWidth: 2))
                 Text("👻")
                     .font(.largeTitle)
-                
             }else{
-                RoundedRectangle(cornerRadius: 12)
-                
+                base
             }
-            
+        }
+        .onTapGesture {
+            isFaceUp.toggle()
+            print("Tapped")
         }
     }
 }
