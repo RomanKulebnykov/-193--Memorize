@@ -8,49 +8,56 @@
 import SwiftUI
 
 struct ContentView: View {
-    let emojis = ["👻","🎃","😈","☠️","🤡","🧟‍♀️","🧛‍♂️","🧜‍♀️","🧝🏻‍♀️"]
+    let emojis = ["👻","🎃","😈","☠️","🤡","🧟‍♀️","🧛‍♂️","🧜‍♀️","🧝🏻‍♀️","🧌","🦹"]
     @State var cardCount = 4
-    
-    var cardRemover: some View{
-        Button {
-            if cardCount > 1 {cardCount -= 1}
-        } label: {
-            Image(systemName: "rectangle.stack.badge.minus")
-        }
-    }
-    
-    var cardAdder: some View {
-        Button {
-            if cardCount < emojis.count{cardCount += 1}
-        } label: {
-            Image(systemName: "rectangle.stack.fill.badge.plus")
-        }
-    }
-    
-    var cards: some View {
-        HStack {
-            ForEach(0..<cardCount,id: \.self) { i in
-                CardView(content: emojis[i])
-            }
-        }
-    }
     
     var body: some View {
         VStack {
-            cards
-            .foregroundStyle(.orange)
-            .padding()
-            
-            HStack{
-                cardAdder
-                Spacer()
-                cardRemover
+            ScrollView {
+                cards
+                    .foregroundStyle(.orange)
+                    .padding()
             }
-            .imageScale(.large)
-            .font(.largeTitle)
-            .padding([.horizontal],32)
+            Spacer()
+            cardCounAdjusters
+                .padding([.horizontal],32)
         }
-        
+    }
+    
+    func cardCounAdjuster(by offset: Int, symbol:String)-> some View{
+        Button {
+            cardCount += offset
+        } label: {
+            Image(systemName: symbol)
+        }
+        .disabled(cardCount + offset < 1 || cardCount + offset > emojis.count)
+    }
+    
+    var cardRemover: some View{
+        cardCounAdjuster(by: -1, symbol: "rectangle.stack.badge.minus")
+    }
+    
+    var cardAdder: some View {
+        cardCounAdjuster(by: +1, symbol: "rectangle.stack.fill.badge.plus")
+    }
+    
+    var cardCounAdjusters: some View {
+        HStack{
+            cardAdder
+            Spacer()
+            cardRemover
+        }
+        .imageScale(.large)
+        .font(.largeTitle)
+    }
+    
+    var cards: some View {
+        LazyVGrid(columns: [GridItem(),GridItem(),GridItem()]) {
+            ForEach(0..<cardCount,id: \.self) { i in
+                CardView(content: emojis[i])
+                    .aspectRatio(2/3, contentMode: .fit)
+            }
+        }
     }
 }
 
@@ -59,16 +66,16 @@ struct CardView: View {
     @State var isFaceUp: Bool = true
     
     var body: some View {
-        
+        let base = RoundedRectangle(cornerRadius: 12)
         ZStack {
-            let base = RoundedRectangle(cornerRadius: 12)
+            
             if isFaceUp {
-                
                 base.foregroundStyle(.white)
                 base.strokeBorder(style: .init(lineWidth: 2))
-                Text(content).font(.largeTitle)
+                Text(content).font(.largeTitle).opacity(1.0)
             }else{
                 base
+                Text(content).font(.largeTitle).opacity(0.0)
             }
         }
         .onTapGesture {
